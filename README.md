@@ -9,9 +9,9 @@ Built entirely from scratch using C++ and the Raylib graphics library, this proj
 * **User Authentication:** Secure Enter Hotel and Register system using local file storage.
 * **Safe-First-Click Algorithm:** The first clicked cell and its neighbors will always be safe from hazards.
 * **Multiple Difficulties:** 
-  * Half Plate (10x10 Grid, 10 Hazards)
-  * Full Plate (16x16 Grid, 40 Hazards)
-  * Royal Plate (30x16 Grid, 99 Hazards)
+  * Half Plate (10x10 Grid, 10 Elachi)
+  * Full Plate (16x16 Grid, 40 Elachi)
+  * Royal Plate (30x16 Grid, 99 Elachi)
 * **Local Database Tracking:** Records plates, cleaned, Elachi Bit, and best times for each user.
 * **Post-Match Visual Analysis:** Clear visual feedback on correct and incorrect throw placements after Bit an Elachi.
 
