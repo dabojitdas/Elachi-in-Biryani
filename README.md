@@ -37,7 +37,7 @@ Built entirely from scratch using C++ and the Raylib graphics library, this proj
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/dabojitdas/Elachi-in-Biryani!-2D-Logic-Game.git](https://github.com/dabojitdas/Elachi-in-Biryani!-2D-Logic-Game.git)
+   git clone [https://github.com/dabojitdas/Elachi-in-Biryani-2D-Logic-Game.git](https://github.com/dabojitdas/Elachi-in-Biryani-2D-Logic-Game.git)
    ```
 
 2. **Environment Setup:**
@@ -47,10 +47,10 @@ Built entirely from scratch using C++ and the Raylib graphics library, this proj
 3. **Compile via Terminal:**
    Open the VS Code Terminal inside the project folder and run the following compilation command:
    ```bash
-   g++ main.cpp -o Elachi in Biryani!.exe -O1 -Wall -std=c++17 -I include/ -L lib/ -lraylib -lopengl32 -lgdi32 -lwinmm
+   g++ main.cpp -o elachi_in_biryani.exe -O1 -Wall -std=c++17 -I include/ -L lib/ -lraylib -lopengl32 -lgdi32 -lwinmm
    ```
 
 4. **Run the Game:**
    ```bash
-   ./Elachi in Biryani!.exe
+   ./elachi_in_biryani.exe
    ```
