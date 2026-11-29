@@ -37,7 +37,7 @@ Built entirely from scratch using C++ and the Raylib graphics library, this proj
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/dabojitdas/Elachi-in-Biryani-2D-Logic-Game.git](https://github.com/dabojitdas/Elachi-in-Biryani-2D-Logic-Game.git)
+   git clone [https://github.com/dabojitdas/Elachi-in-Biryani.git](https://github.com/dabojitdas/Elachi-in-Biryani.git)
    ```
 
 2. **Environment Setup:**
