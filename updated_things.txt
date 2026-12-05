@@ -1,0 +1,16 @@
+Variable namings - 
+Class name : Database => DataBase
+Method name : AttemptAuth => AttemptAuthentication
+Parameter name : isSignup => clicked_SignUp (int AttemptAuthentication function)
+no u or p used user and pass instead 
+Didn't used size_t because i is always positive 
+
+file system -  
+used bidirectional file stream wiht explicit open() and close() 
+because each file stream  is opened only with one mode (in or out)
+and used once and closed after using 
+
+
+
+
+
