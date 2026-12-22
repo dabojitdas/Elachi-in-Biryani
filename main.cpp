@@ -6,7 +6,14 @@
 #include <stdexcept>
 using namespace std;
 
-//==================Database class : to store and manuplate the users' data and stats========================
+// ======== Global Font & Text Helpers (UI/UX) ===============
+Font gameFont;
+void DrawCleanText(const char *t, float x, float y, float sz, Color c) { DrawTextEx(gameFont, t, {x, y}, sz * 1.25f, 1.5f, c); }
+float GetCleanTextWidth(const char *t, float sz) { return MeasureTextEx(gameFont, t, sz * 1.25f, 1.5f).x; }
+void DrawCellText(const char *t, Rectangle r, float sz, Color c) { DrawCleanText(t, r.x + (r.width - GetCleanTextWidth(t, sz)) / 2, r.y + (r.height - sz * 1.25f) / 2, sz, c); }
+
+
+//================== Database class : to store and manuplate the users' data and stats ========================
 class Database
 //-----------------------three public attributes--------------------------------------
 {
@@ -251,5 +258,73 @@ public:
             if (IsKeyPressed(KEY_C))
                 wantsMenu = true;
         }
+
+        // ============================ (UI/UX) - PART A ============================
+        DrawCleanText(TextFormat("Elachi Left: %d", totalElachi - throwCount), 100, 40, 35, DARKBROWN);
+        const char *topMsg = "Finish the plate, avoid Elachi!";
+        DrawCleanText(topMsg, (1600 - GetCleanTextWidth(topMsg, 32)) / 2, 42, 32, BROWN);
+        DrawCleanText(TextFormat("Time: %.1f s", firstClick ? 0 : (isGameOver ? finalTime : GetTime() - startTime)), 1300, 40, 35, DARKBROWN);
+
+        for (int r = 0; r < rows; r++)
+        {
+            for (int c = 0; c < cols; c++)
+            {
+                Rectangle rect = {(float)(offX + c * cellSize), (float)(offY + r * cellSize), (float)cellSize, (float)cellSize};
+                Cell cell = grid[r][c];
+                float fSize = cellSize / 1.5f;
+
+                if (cell.isRev)
+                {
+                    DrawRectangleRec(rect, Color{245, 242, 228, 255});
+                    if (cell.isElachi)
+                        DrawCircle(rect.x + cellSize / 2, rect.y + cellSize / 2, cellSize / 3, DARKBROWN);
+                    else if (cell.num > 0)
+                        DrawCellText(TextFormat("%d", cell.num), rect, fSize, BLUE);
+                }
+                else
+                {
+                    DrawRectangleRec(rect, Color{255, 240, 150, 255});
+                    if (isGameOver && !isGameWon)
+                    {
+                        if (cell.isElachi && !cell.isThrow)
+                            DrawCircle(rect.x + cellSize / 2, rect.y + cellSize / 2, cellSize / 3, BROWN);
+                        else if (!cell.isElachi && cell.isThrow)
+                            DrawCellText("X", rect, fSize, BLACK);
+                        else if (cell.isElachi && cell.isThrow)
+                            DrawCellText("T", rect, fSize, DARKGREEN);
+                    }
+                    else if (cell.isThrow)
+                        DrawCellText("T", rect, fSize, RED);
+                }
+                DrawRectangleLinesEx(rect, 1, cell.isRev ? GRAY : DARKBROWN);
+            }
+        }
+
+        if (isGameOver)
+        {
+            DrawRectangle(420, 330, 760, 210, Fade(BLACK, 0.85f));
+            const char *title = isGameWon ? "DELICIOUS VICTORY!" : "BIT AN ELACHI (-_-) !!!";
+            const char *sub = isGameWon ? TextFormat("Plate cleaned in %.1f seconds without a single Elachi!", finalTime) : "Ruined the plate!";
+            const char *hint = "Press 'R' to Reorder || 'C' for Counter";
+            DrawCleanText(title, (1600 - GetCleanTextWidth(title, 42)) / 2, 355, 42, isGameWon ? GREEN : RED);
+            DrawCleanText(sub, (1600 - GetCleanTextWidth(sub, 24)) / 2, 420, 24, WHITE);
+            DrawCleanText(hint, (1600 - GetCleanTextWidth(hint, 24)) / 2, 475, 24, LIGHTGRAY);
+        }
     }
+};
+
+// ======================= Button Hover Effect ====================
+void DrawMenuButton(Rectangle btn, const char *text, Vector2 mouse)
+{
+    DrawRectangleRec(btn, CheckCollisionPointRec(mouse, btn) ? LIGHTGRAY : RAYWHITE);
+    DrawRectangleLinesEx(btn, 2, DARKGRAY);
+    DrawCleanText(text, btn.x + (btn.width - GetCleanTextWidth(text, 20)) / 2, btn.y + 10, 20, BLACK);
+}
+
+enum GameState
+{
+    AUTH,
+    MENU,
+    RULES,
+    PLAYING
 };
