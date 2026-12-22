@@ -1,4 +1,4 @@
-# 💣 Elachi in Biryani!: A 2D Object-Oriented Logic Game
+# 🍛 Elachi in Biryani!: A 2D Object-Oriented Logic Game
 
 ## 📖 About The Project
 **Elachi in Biryani!** is a 2D grid-based logic puzzle game and our very first academic software development project, created for the **CSE 100** course at Bangladesh University of Business and Technology (BUBT). 
