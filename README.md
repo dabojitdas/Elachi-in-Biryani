@@ -37,7 +37,8 @@ Built entirely from scratch using C++ and the Raylib graphics library, this proj
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/dabojitdas/Elachi-in-Biryani.git](https://github.com/dabojitdas/Elachi-in-Biryani.git)
+   git clone https://github.com/dabojitdas/Elachi-in-Biryani.git
+   cd Elachi-in-Biryani
    ```
 
 2. **Environment Setup:**
