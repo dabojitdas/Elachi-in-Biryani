@@ -113,3 +113,73 @@ public:
         saveAll();
     }
 };
+
+//===================================================================================
+// Structure representing a single cell (bite) on the biryani plate
+struct Cell
+{
+    bool isElachi = false, isRev = false, isThrow = false;
+    int num = 0;
+};
+
+// Main class handling the game board setup, state, and Elachi placement
+class BiryaniPlate
+{
+private:
+    int rows, cols, totalElachi, cellSize, revCount = 0, throwCount = 0;
+    vector<vector<Cell>> grid; // 2D dynamic vector storing all Cell objects for the board
+    bool isGameOver = false, isGameWon = false, firstClick = true;
+    float startTime = 0, finalTime = 0;
+
+public:
+    int difficultyLevel;
+    bool wantsRestart = false, wantsMenu = false; // Signals to main() when the player presses 'R' or 'C' after game over
+
+    // Constructor: initializes board dimensions, Elachi count, and cell size based on difficulty level
+    BiryaniPlate(int level)
+    {
+        difficultyLevel = level; // Save the chosen difficulty level
+        if (level == 1)          // Half Plate (Easy)
+        {
+            rows = 10;
+            cols = 10;
+            totalElachi = 10;
+            cellSize = 70; // 70x70 px per cell
+        }
+        else if (level == 2) // Full Plate (Medium)
+        {
+            rows = 16;
+            cols = 16;
+            totalElachi = 40;
+            cellSize = 50;
+        }
+        else // Royal Plate (Hard)
+        {
+            rows = 16;
+            cols = 30;
+            totalElachi = 99;
+            cellSize = 45;
+        }
+        grid.assign(rows, vector<Cell>(cols)); // Allocate and initialize the 2D grid with default Cell values
+        startTime = GetTime();                 // Record initial start time using Raylib's GetTime()
+    }
+
+    // Safe first-click algorithm: places Elachi randomly while keeping the 3x3 area around (fR, fC) clear
+    void placeElachi(int fR, int fC)
+    {
+        int placed = 0;// Counter for how many Elachi have been placed so far
+        while (placed < totalElachi) // Repeat until all required Elachi are placed
+        {
+            int r = GetRandomValue(0, rows - 1), c = GetRandomValue(0, cols - 1); // Pick a random cell coordinate (r, c)
+            if (!grid[r][c].isElachi && (abs(r - fR) > 1 || abs(c - fC) > 1)) // Ensure cell is empty and outside the 3x3 safe zone around first click
+            {
+                grid[r][c].isElachi = true; // Place an Elachi in this cell
+                placed++;
+                for (int dr = -1; dr <= 1; dr++) // Loop through neighbor row offsets (-1, 0, +1)
+                    for (int dc = -1; dc <= 1; dc++) // Loop through neighbor column offsets (-1, 0, +1)
+                        if (r + dr >= 0 && r + dr < rows && c + dc >= 0 && c + dc < cols) // Bounds check to prevent out-of-range vector access
+                            grid[r + dr][c + dc].num++; // Increment the adjacent Elachi count for each valid neighbor
+            }
+        }
+    }
+};
