@@ -328,3 +328,233 @@ enum GameState
     RULES,
     PLAYING
 };
+
+int main()
+{
+    // =============== Fullscreen Window & Custom Font Setup ================
+    InitWindow(1600, 900, "Elachi in Biryani!");
+    ToggleFullscreen();
+    SetTargetFPS(60);
+
+    gameFont = LoadFontEx("C:/Windows/Fonts/comicbd.ttf", 64, 0, 250);
+    if (gameFont.texture.id == 0)
+        gameFont = GetFontDefault();
+    else
+        SetTextureFilter(gameFont.texture, TEXTURE_FILTER_BILINEAR);
+
+    // State & Flow Initialization
+    GameState state = AUTH;
+    Database db;
+    BiryaniPlate *game = nullptr;
+    string user = "", pass = "", msg = "";
+    int activeField = 0;
+
+    // UI Rectangles
+    Rectangle uBox = {550, 430, 500, 50}, pBox = {550, 530, 500, 50};
+    Rectangle btnLog = {550, 630, 230, 60}, btnSign = {820, 630, 230, 60};
+    Rectangle btnEasy = {650, 400, 300, 45}, btnMed = {650, 470, 300, 45}, btnHard = {650, 540, 300, 45};
+    Rectangle btnRules = {650, 610, 300, 45}, btnLogout = {650, 700, 300, 45}, btnBack = {650, 750, 300, 45};
+
+    while (!WindowShouldClose())
+    {
+        if (IsKeyPressed(KEY_F11))
+            ToggleFullscreen();
+
+        // Auto-Scale Screen & Mouse for All Laptops/Desktops
+        float scaleX = (float)GetScreenWidth() / 1600.0f, scaleY = (float)GetScreenHeight() / 900.0f;
+        Vector2 rawMouse = GetMousePosition();
+        Vector2 mouse = {rawMouse.x / scaleX, rawMouse.y / scaleY};
+
+        BeginDrawing();
+        ClearBackground(RAYWHITE);
+        // Scale 1600x900 UI directly to fit any monitor resolution using Camera2D
+        Camera2D cam = {{0, 0}, {0, 0}, 0.0f, scaleX};
+        BeginMode2D(cam);
+
+        // --- PAGE 1: AUTHENTICATION STATE ---
+        if (state == AUTH)
+        {
+            // Mouse & Keyboard Input Handling
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+            {
+                if (CheckCollisionPointRec(mouse, uBox))
+                    activeField = 0;
+                else if (CheckCollisionPointRec(mouse, pBox))
+                    activeField = 1;
+                else if (CheckCollisionPointRec(mouse, btnLog))
+                {
+                    try
+                    {
+                        msg = db.attemptAuth(user, pass, false);
+                        if (msg == "DONE")
+                            state = MENU;
+                    }
+                    catch (const exception &e)
+                    {
+                        msg = e.what();
+                    }
+                }
+                else if (CheckCollisionPointRec(mouse, btnSign))
+                {
+                    try
+                    {
+                        msg = db.attemptAuth(user, pass, true);
+                    }
+                    catch (const exception &e)
+                    {
+                        msg = e.what();
+                    }
+                }
+            }
+
+            int key = GetCharPressed();
+            while (key > 0)
+            {
+                if (key == 32)
+                {
+                    msg = "Warning: Spaces are not allowed!";
+                    if (activeField == 0 && user.length() < 15)
+                        user += (char)key;
+                    else if (activeField == 1 && pass.length() < 15)
+                        pass += (char)key;
+                }
+                else if (key >= 33 && key <= 125)
+                {
+                    if (msg == "Warning: Spaces are not allowed!")
+                        msg = "";
+                    if (activeField == 0 && user.length() < 15)
+                        user += (char)key;
+                    else if (activeField == 1 && pass.length() < 15)
+                        pass += (char)key;
+                }
+                key = GetCharPressed();
+            }
+            if (IsKeyPressed(KEY_BACKSPACE))
+            {
+                if (activeField == 0 && user.length() > 0)
+                    user.pop_back();
+                else if (activeField == 1 && pass.length() > 0)
+                    pass.pop_back();
+            }
+
+            // Login Screen Graphics & Hover Effects
+            DrawCleanText("Elachi in Biryani!", (1600 - GetCleanTextWidth("Elachi in Biryani!", 90)) / 2, 180, 90, DARKBROWN);
+            DrawCleanText("Enjoy the Biryani, Avoid the Elachi!", (1600 - GetCleanTextWidth("Enjoy the Biryani, Avoid the Elachi!", 32)) / 2, 290, 32, BROWN);
+
+            DrawCleanText("Foodie's Name:", 550, 395, 22, DARKGRAY);
+            DrawRectangleRec(uBox, LIGHTGRAY);
+            DrawRectangleLinesEx(uBox, 2, activeField == 0 ? BLUE : DARKGRAY);
+            DrawCleanText(user.c_str(), 565, 438, 26, DARKBLUE);
+
+            DrawCleanText("Token Number:", 550, 495, 22, DARKGRAY);
+            DrawRectangleRec(pBox, LIGHTGRAY);
+            DrawRectangleLinesEx(pBox, 2, activeField == 1 ? BLUE : DARKGRAY);
+            DrawCleanText(string(pass.length(), '*').c_str(), 565, 538, 26, DARKBLUE);
+
+            DrawCleanText(msg.c_str(), 550, 592, 22, RED);
+
+            DrawRectangleRec(btnLog, CheckCollisionPointRec(mouse, btnLog) ? BLUE : DARKBLUE);
+            DrawCleanText("Enter Hotel", btnLog.x + (btnLog.width - GetCleanTextWidth("Enter Hotel", 24)) / 2, 645, 24, WHITE);
+
+            DrawRectangleRec(btnSign, CheckCollisionPointRec(mouse, btnSign) ? BLUE : DARKBLUE);
+            DrawCleanText("Registration", btnSign.x + (btnSign.width - GetCleanTextWidth("Registration", 24)) / 2, 645, 24, WHITE);
+        }
+
+        // --- PAGE 2: MENU STATE ---
+        else if (state == MENU)
+        {
+            // Menu UI & Stats Display
+            DrawCleanText(TextFormat("Welcome to the Hotel, %s!", user.c_str()), 100, 100, 42, DARKBROWN);
+            Database::Stats s = db.records[user];
+            DrawCleanText(TextFormat("Plates: %d | Cleaned: %d | Elachi Bit: %d", s.played, s.won, s.lost), 100, 170, 26, BLACK);
+            DrawCleanText(TextFormat("Best Times: Half(%.1fs) | Full(%.1fs) | Royal(%.1fs)", (s.bestEasy == 9999.0f ? 0 : s.bestEasy), (s.bestMedium == 9999.0f ? 0 : s.bestMedium), (s.bestHard == 9999.0f ? 0 : s.bestHard)), 100, 220, 26, DARKGREEN);
+
+            DrawCleanText("MENU", (1600 - GetCleanTextWidth("MENU", 38)) / 2, 330, 38, BLACK);
+
+            DrawMenuButton(btnEasy, "1. HALF PLATE (10x10)", mouse);
+            DrawMenuButton(btnMed, "2. FULL PLATE (16x16)", mouse);
+            DrawMenuButton(btnHard, "3. ROYAL PLATE (30x16)", mouse);
+            DrawMenuButton(btnRules, "HOW TO EAT (RULES)", mouse);
+            DrawMenuButton(btnLogout, "LEAVE HOTEL", mouse);
+
+            // Plate Selection & Page Navigation
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+            {
+                if (CheckCollisionPointRec(mouse, btnEasy))
+                {
+                    game = new BiryaniPlate(1);
+                    state = PLAYING;
+                }
+                else if (CheckCollisionPointRec(mouse, btnMed))
+                {
+                    game = new BiryaniPlate(2);
+                    state = PLAYING;
+                }
+                else if (CheckCollisionPointRec(mouse, btnHard))
+                {
+                    game = new BiryaniPlate(3);
+                    state = PLAYING;
+                }
+                else if (CheckCollisionPointRec(mouse, btnRules))
+                    state = RULES;
+                else if (CheckCollisionPointRec(mouse, btnLogout))
+                {
+                    user = "";
+                    pass = "";
+                    msg = "";
+                    state = AUTH;
+                }
+            }
+        }
+
+        // --- PAGE 3: RULES STATE ---
+        else if (state == RULES)
+        {
+            // Rules Screen Graphics
+            const char *rulesTitle = "HOW TO PLAY ELACHI IN BIRYANI!";
+            DrawCleanText(rulesTitle, (1600 - GetCleanTextWidth(rulesTitle, 38)) / 2, 100, 38, DARKBROWN);
+            DrawCleanText("1. Goal: Eat all safe biryani bites without biting an Elachi.", 300, 200, 26, BLACK);
+            DrawCleanText("2. Numbers: A number on a bite indicates how many Elachi are hidden", 300, 260, 26, BLACK);
+            DrawCleanText("   in the 8 neighboring bites around it.", 300, 300, 26, BLACK);
+            DrawCleanText("3. Left Click: Use left click to eat a biryani bite.", 300, 360, 26, BLACK);
+            DrawCleanText("4. Right Click: Use right click to Throw (T) a suspected Elachi.", 300, 420, 26, BLACK);
+            DrawCleanText("5. Safe Start: Your first bite will NEVER have an Elachi.", 300, 480, 26, BLACK);
+            DrawCleanText("6. Win: Throw Elachi correctly and eat all safe biryani bites!", 300, 540, 26, DARKGREEN);
+
+            DrawMenuButton(btnBack, "BACK TO MENU", mouse);
+
+            // Back Navigation
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mouse, btnBack))
+                state = MENU;
+        }
+
+        // --- PAGE 4: PLAYING STATE ---
+        else if (state == PLAYING && game)
+        {
+            // Game Loop, Reorder & Return to Menu Flow
+            game->updateAndDraw(db, user, mouse);
+            if (game->wantsRestart)
+            {
+                int lvl = game->difficultyLevel;
+                delete game;
+                game = new BiryaniPlate(lvl);
+            }
+            else if (game->wantsMenu)
+            {
+                delete game;
+                game = nullptr;
+                state = MENU;
+            }
+        }
+
+        EndMode2D();
+        EndDrawing();
+    }
+
+    if (game)
+        delete game;
+    if (gameFont.texture.id != GetFontDefault().texture.id)
+        UnloadFont(gameFont);
+    CloseWindow();
+    return 0;
+}
