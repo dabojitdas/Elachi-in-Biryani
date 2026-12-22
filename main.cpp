@@ -167,19 +167,89 @@ public:
     // Safe first-click algorithm: places Elachi randomly while keeping the 3x3 area around (fR, fC) clear
     void placeElachi(int fR, int fC)
     {
-        int placed = 0;// Counter for how many Elachi have been placed so far
+        int placed = 0;              // Counter for how many Elachi have been placed so far
         while (placed < totalElachi) // Repeat until all required Elachi are placed
         {
             int r = GetRandomValue(0, rows - 1), c = GetRandomValue(0, cols - 1); // Pick a random cell coordinate (r, c)
-            if (!grid[r][c].isElachi && (abs(r - fR) > 1 || abs(c - fC) > 1)) // Ensure cell is empty and outside the 3x3 safe zone around first click
+            if (!grid[r][c].isElachi && (abs(r - fR) > 1 || abs(c - fC) > 1))     // Ensure cell is empty and outside the 3x3 safe zone around first click
             {
                 grid[r][c].isElachi = true; // Place an Elachi in this cell
                 placed++;
-                for (int dr = -1; dr <= 1; dr++) // Loop through neighbor row offsets (-1, 0, +1)
-                    for (int dc = -1; dc <= 1; dc++) // Loop through neighbor column offsets (-1, 0, +1)
+                for (int dr = -1; dr <= 1; dr++)                                          // Loop through neighbor row offsets (-1, 0, +1)
+                    for (int dc = -1; dc <= 1; dc++)                                      // Loop through neighbor column offsets (-1, 0, +1)
                         if (r + dr >= 0 && r + dr < rows && c + dc >= 0 && c + dc < cols) // Bounds check to prevent out-of-range vector access
-                            grid[r + dr][c + dc].num++; // Increment the adjacent Elachi count for each valid neighbor
+                            grid[r + dr][c + dc].num++;                                   // Increment the adjacent Elachi count for each valid neighbor
             }
+        }
+    }
+
+    //==========================================================================================
+    void revealCell(int r, int c)
+    {
+        // 3 filters to prevent invalid position and repeated used cell
+        if (r < 0 || r >= rows || c < 0 || c >= cols || grid[r][c].isRev || grid[r][c].isThrow)
+            return;
+        if (firstClick)
+        {
+            placeElachi(r, c); // To obtain the current plate
+            firstClick = false;
+            startTime = GetTime();
+        }
+
+        grid[r][c].isRev = true;
+        revCount++;
+        if (grid[r][c].isElachi)
+        {
+            isGameOver = true;
+            isGameWon = false;
+            finalTime = GetTime() - startTime;
+            return;
+        }
+        if (revCount == (rows * cols) - totalElachi)
+        {
+            isGameOver = true;
+            isGameWon = true;
+            finalTime = GetTime() - startTime;
+        }
+
+        if (grid[r][c].num == 0)
+            for (int dr = -1; dr <= 1; dr++)     // To determine the neighboor rows
+                for (int dc = -1; dc <= 1; dc++) // To determine the neighboor cols
+                    revealCell(r + dr, c + dc);  // To determine the position of current neighboors and reveal them
+    }
+
+    void updateAndDraw(Database &db, string user, Vector2 mouse)
+    {
+        // To place the board on the screen
+        int offX = (1600 - cols * cellSize) / 2, offY = (900 - rows * cellSize) / 2 + 30;
+
+        // Mouse Click, Throw Counter & Game Over Key Handling (SHAHRIAR)
+        if (!isGameOver)
+        {
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) || IsMouseButtonPressed(MOUSE_RIGHT_BUTTON))
+            {
+                // Determining where the mouse is clicking
+                int c = ((int)mouse.x - offX) / cellSize, r = ((int)mouse.y - offY) / cellSize;
+                if (r >= 0 && r < rows && c >= 0 && c < cols)
+                {
+                    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) // Left click to reveal
+                        revealCell(r, c);
+                    else if (!grid[r][c].isRev) // Right click to throw
+                    {
+                        grid[r][c].isThrow = !grid[r][c].isThrow; // Throw and unthrow
+                        throwCount += grid[r][c].isThrow ? 1 : -1;
+                    }
+                    if (isGameOver)
+                        db.updateRecord(user, difficultyLevel, isGameWon, finalTime);
+                }
+            }
+        }
+        else
+        {
+            if (IsKeyPressed(KEY_R))
+                wantsRestart = true;
+            if (IsKeyPressed(KEY_C))
+                wantsMenu = true;
         }
     }
 };
